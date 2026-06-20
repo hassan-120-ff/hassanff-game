@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Hassan FF 2D Runner</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Noto+Nastaliq+Urdu&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Orbitron',sans-serif;user-select:none;-webkit-tap-highlight-color:transparent}
+body{overflow:hidden;background:linear-gradient(to bottom,#1e3c72,#2a5298);touch-action:none}
+#gameCanvas{display:block;width:100vw;height:100vh;background:linear-gradient(to bottom,#87CEEB 0%,#87CEEB 70%,#228B22 70%,#228B22 100%)}
+.ui{position:absolute;top:15px;left:15px;color:#fff;font-size:20px;font-weight:700;text-shadow:2px 2px 4px #000;z-index:10}
+.ui div{margin:5px 0;background:rgba(0,0,0,0.5);padding:8px 15px;border-radius:10px;border:2px solid #fff}
+.settings-btn{position:absolute;top:15px;right:15px;width:55px;height:55px;border-radius:50%;border:3px solid #FFD700;background:rgba(255,215,0,0.3);color:#FFD700;font-size:26px;cursor:pointer;box-shadow:0 0 20px #FFD700;z-index:10}
+.golden-text{position:absolute;top:50%;right:10px;transform:translateY(-50%) rotate(-90deg);font-size:20px;font-weight:700;color:#FFD700;text-shadow:0 0 10px #FFD700,0 0 20px #FFA500;pointer-events:none;z-index:5;white-space:nowrap}
+.footer{position:absolute;bottom:5px;width:100%;text-align:center;font-size:9px;color:#fff;text-shadow:0 0 5px #ff00ff,0 0 10px #00ffff;animation:rgbLight 3s infinite;pointer-events:none;z-index:5}
+@keyframes rgbLight{0%{text-shadow:0 0 5px #ff00ff}33%{text-shadow:0 0 5px #00ff00}66%{text-shadow:0 0 5px #00ffff}100%{text-shadow:0 0 5px #ff00ff}}
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.9);z-index:1000;align-items:center;justify-content:center}
+.modal-content{background:linear-gradient(135deg,#1a1a2e,#16213e);padding:25px;border-radius:20px;color:#fff;max-width:500px;width:90%;border:3px solid #FFD700;box-shadow:0 0 40px #FFD700;max-height:85vh;overflow-y:auto}
+.modal h2{text-align:center;font-size:24px;margin-bottom:15px;text-shadow:0 0 15px #FFD700;color:#FFD700}
+select{width:100%;padding:10px;border-radius:10px;border:2px solid #FFD700;background:rgba(0,0,0,0.6);color:#FFD700;font-size:15px;margin:10px 0;font-weight:600}
+label{font-size:16px;font-weight:600;color:#00ffff;display:block;margin-top:12px}
+.close-btn{width:100%;padding:12px;border:none;border-radius:10px;background:linear-gradient(90deg,#FFD700,#ff00ff);color:#000;font-size:16px;font-weight:700;cursor:pointer;margin-top:15px}
+.howto{font-size:13px;line-height:1.7;color:#ccc;text-align:left;margin:12px 0}
+.gameover{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,0.95);padding:30px;border-radius:20px;text-align:center;color:#FFD700;border:3px solid #FFD700;display:none;box-shadow:0 0 40px #FFD700;z-index:100}
+.gameover h1{font-size:36px;margin-bottom:12px;text-shadow:0 0 20px #FFD700}
+.gameover button{padding:10px 30px;border:none;border-radius:10px;background:linear-gradient(90deg,#FFD700,#ff00ff);color:#000;font-size:16px;font-weight:700;cursor:pointer;margin-top:12px}
+.highscore{font-size:14px;color:gold;margin-top:10px;text-shadow:0 0 8px gold}
+.start-screen{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;color:#fff;z-index:50}
+.start-screen h1{font-size:48px;text-shadow:0 0 30px #FFD700;margin-bottom:20px}
+.start-screen button{padding:15px 40px;border:none;border-radius:15px;background:linear-gradient(90deg,#FFD700,#ff00ff);color:#000;font-size:20px;font-weight:700;cursor:pointer;box-shadow:0 0 30px #FFD700}
+</style>
+</head>
+<body>
+<canvas id="gameCanvas"></canvas>
+
+<div class="golden-text">Hassan FF Creator</div>
+
+<div class="ui">
+  <div id="scoreText">Score: 0</div>
+  <div id="highText">Best: 0</div>
+</div>
+
+<button class="settings-btn" onclick="openSettings()">⚙️</button>
+
+<div class="footer">Created By Hassan FF</div>
+
+<div class="start-screen" id="startScreen">
+  <h1 id="gameTitle">Hassan FF Runner</h1>
+  <button onclick="startGame()" id="startBtn">Tap to Start</button>
+</div>
+
+<div class="modal" id="settingsModal">
+  <div class="modal-content">
+    <h2 id="setTitle">Settings</h2>
+
+    <label id="langLabel">Language / Zubaan:</label>
+    <select id="langSelect" onchange="changeLanguage()">
+      <option value="en">English</option>
+      <option value="ur">Urdu / اردو</option>
+      <option value="hi">Hindi / हिन्दी</option>
+      <option value="ar">Arabic / العربية</option>
+      <option value="zh">Chinese / 中文</option>
+      <option value="es">Spanish / Español</option>
+      <option value="fr">French / Français</option>
+      <option value="de">German / Deutsch</option>
+      <option value="tr">Turkish / Türkçe</option>
+      <option value="ru">Russian / Русский</option>
+      <option value="ja">Japanese / 日本語</option>
+      <option value="ko">Korean / 한국어</option>
+    </select>
+
+    <label id="levelLabel">Level / Satah:</label>
+    <select id="levelSelect">
+      <option value="easy">Easy - Slow Mode / Aasan - Dheema</option>
+      <option value="medium">Medium - Normal Mode / Darmiyan - Aam</option>
+      <option value="hard">Hard - Fast Mode / Mushkil - Tez</option>
+    </select>
+
+    <label id="howTitle">How to Play / Khelne ka Tareeqa:</label>
+    <div class="howto" id="howText"></div>
+
+    <button class="close-btn" onclick="closeSettings()" id="closeBtn">OK</button>
+  </div>
+</div>
+
+<div class="gameover" id="gameover">
+  <h1 id="overTitle">Game Over!</h1>
+  <p id="overScore" style="font-size:20px;margin:12px 0"></p>
+  <div class="highscore" id="highScoreText"></div>
+  <button onclick="restartGame()" id="restartBtn">Restart</button>
+</div>
+
+<script>
+const canvas=document.getElementById('gameCanvas');
+const ctx=canvas.getContext('2d');
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+
+// Language system - Urdu written in English script
+const translations={
+  en:{
+    score:'Score: ',best:'Best: ',settings:'Settings',language:'Language:',level:'Level:',how:'How to Play:',
+    howText:['Tap screen to jump over obstacles','Collect golden coins for +10 points','Avoid red boxes','Choose level in Settings','Your best score is saved automatically'],
+    ok:'OK',gameOver:'Game Over!',final:'Final Score: ',bestScore:'Best Score: ',restart:'Restart',start:'Tap to Start',title:'Hassan FF Runner'
+  },
+  ur:{
+    score:'Score: ',best:'Best: ',settings:'Settings',language:'Zubaan / Language:',level:'Satah / Level:',how:'Khelne ka Tareeqa / How to Play:',
+    howText:['Screen pe tap karo rukawat se bachne ke liye','Sunehre sikke jama karo +10 points ke liye','Laal dabbon se bacho','Settings me level choose karo','Aapka best score save ho jata hai'],
+    ok:'Theek hai',gameOver:'Game Khatam!',final:'Aakhri Score: ',bestScore:'Best Score: ',restart:'Dobara Khelo',start:'Shuru karne ke liye Tap karo',title:'Hassan FF Runner'
+  },
+  hi:{
+    score:'Score: ',best:'Best: ',settings:'Settings',language:'Bhasha / Language:',level:'Star / Level:',how:'Kaise Khele / How to Play:',
+    howText:['Screen ko tap karein badha se bachne ke liye','Sunehre sikke ikattha karein +10 points ke liye','Laal dibbon se bachein','Settings mein star chunein','Aapka best score save ho jata hai'],
+    ok:'Theek hai',gameOver:'Game Khatam!',final:'Ant Score: ',bestScore:'Best Score: ',restart:'Phir Khele',start:'Shuru karne ke liye Tap karein',title:'Hassan FF Runner'
+  },
+  ar:{
+    score:'Score: ',best:'Best: ',settings:'Settings',language:'Al-Lugha / Language:',level:'Al-Mustawa / Level:',how:'Kifiyat al-Li\'b / How to Play:',
+    howText:['Inqur al-shasha lilqafz fawq al-awa\'iq','Ijma\' al-amlah al-dhahabiya li +10 nuqta','Ibtid\' an al-muraba\'at al-hamra\'','Ikhtar al-mustawa fi al-idadat','Afdal natija mahfuzat ta\'liqiyan'],
+    ok:'Hasan',gameOver:'Intiha al-Li\'b!',final:'Al-Natija al-Niha\'iya: ',bestScore:'Afdal Natija: ',restart:'I\'adat',start:'Inqur lil-Bid\'',title:'Hassan FF Runner'
+  },
+  zh:{
+    score:'Score: ',best:'Best: ',settings:'Settings',language:'Yuyan / Language:',level:'Dengji / Level:',how:'Ruhe Wan / How to Play:',
+    howText:['Dianji pingmu tiao yue zhang\'ai','Shouji jinbi +10 fen','Bizimian hongse fangkuai','Zai shezhi zhong xuanze dengji','Ni de zui gao fen hui zidou baocun'],
+    ok:'OK',gameOver:'Game Jieshu!',final:'Zuihou Defen: ',bestScore:'Zui Gao Fen: ',restart:'Chongxin Kaishi',start:'Dianji Kaishi',title:'Hassan FF Runner'
+  },
+  es:{score:'Score: ',best:'Best: ',settings:'Settings',language:'Idioma / Language:',level:'Nivel / Level:',how:'Como Jugar / How to Play:',howText:['Toca la pantalla para saltar obstaculos','Recoge monedas doradas por +10 puntos','Evita cajas rojas','Elige nivel en Ajustes','Tu mejor puntuacion se guarda automaticamente'],ok:'OK',gameOver:'Juego Terminado!',final:'Puntuacion Final: ',bestScore:'Mejor Puntuacion: ',restart:'Reiniciar',start:'Toca para Empezar',title:'Hassan FF Runner'},
+  fr:{score:'Score: ',best:'Best: ',settings:'Parametres',language:'Langue / Language:',level:'Niveau / Level:',how:'Comment Jouer / How to Play:',howText:['Touchez l\'ecran pour sauter les obstacles','Collectez des pieces d\'or pour +10 points','Evitez les boites rouges','Choisissez le niveau dans Parametres','Votre meilleur score est sauvegarde automatiquement'],ok:'OK',gameOver:'Jeu Termine!',final:'Score Final: ',bestScore:'Meilleur Score: ',restart:'Recommencer',start:'Touchez pour Commencer',title:'Hassan FF Runner'},
+  de:{score:'Score: ',best:'Best: ',settings:'Einstellungen',language:'Sprache / Language:',level:'Level / Level:',how:'So Spielt Man / How to Play:',howText:['Tippen Sie auf den Bildschirm um Hindernissen auszuweichen','Sammeln Sie goldene Munzen fur +10 Punkte','Vermeiden Sie rote Kasten','Wahlen Sie Level in Einstellungen','Ihr bester Score wird automatisch gespeichert'],ok:'OK',gameOver:'Spiel Vorbei!',final:'Endstand: ',bestScore:'Bester Score: ',restart:'Neustart',start:'Tippen zum Starten',title:'Hassan FF Runner'},
+  tr:{score:'Score: ',best:'Best: ',settings:'Ayarlar',language:'Dil / Language:',level:'Seviye / Level:',how:'Nasil Oynanir / How to Play:',howText:['Engellerden kacmak icin ekrana dokun','Altin sikke topla +10 puan','Kirmizi kutulardan kacin','Ayarlardan seviye sec','En iyi skorun otomatik kaydedilir'],ok:'Tamam',gameOver:'Oyun Bitti!',final:'Final Skor: ',bestScore:'En Iyi Skor: ',restart:'Yeniden Basla',start:'Baslamak icin Dokun',title:'Hassan FF Runner'},
+  ru:{score:'Score: ',best:'Best: ',settings:'Nastroyki',language:'Yazyk / Language:',level:'Uroven / Level:',how:'Kak Igrat / How to Play:',howText:['Kasaytes ekrana chtoby prygat cherez prepyatstviya','Sobirayte zolotye monety za +10 ochkov','Iz begayte krasnyh korobok','Vyberite uroven v Nastroykah','Vash luchshiy schet sohranyaetsya avtomaticheski'],ok:'OK',gameOver:'Igra Okonchena!',final:'Konechnyy Schet: ',bestScore:'Luchshiy Schet: ',restart:'Zanovo',start:'Kosnutsya dlya Starta',title:'Hassan FF Runner'},
+  ja:{score:'Score: ',best:'Best: ',settings:'Settings',language:'Gengo / Language:',level:'Reberu / Level:',how:'Asobi kata / How to Play:',howText:['Shogai butsu o koeru tame ni gamen o tap','Ougon coin o +10 pointo de shuto','Akai hako o sake','Settings de reberu o sentaku','Anata no saikou score wa jido hozon saremasu'],ok:'OK',gameOver:'Game Over!',final:'Saishu Score: ',bestScore:'Saikou Score: ',restart:'Ristato',start:'Tap to Start',title:'Hassan FF Runner'},
+  ko:{score:'Score: ',best:'Best: ',settings:'Settings',language:'Eoneo / Language:',level:'Rebel / Level:',how:'Haneun beop / How to Play:',howText:['Jangae mul eul neomeoseo ganeun geurimeun hweonmuro tap','Hwanggeum coin eul +10 point ero sujip','Ppalgan sangja rehe unhwo','Settings eso rebel eul seontaek','Dangshin ui choego score neun jadong jeojang doimnida'],ok:'OK',gameOver:'Game Over!',final:'Choejong Score: ',bestScore:'Choeigo Score: ',restart:'Ristateu',start:'Tap to Start',title:'Hassan FF Runner'}
+};
+
+let currentLang='en';
+let t=translations[currentLang];
+let gameState='start',score=0,speed=4,gravity=0.6,jump=-12,highScores=JSON.parse(localStorage.getItem('hassanff_runner_scores'))||{easy:0,medium:0,hard:0};
+let level='medium';
+
+const player={x:100,y:canvas.height-150,w:50,h:50,vy:0,onGround:true};
+let obstacles=[],coins=[],clouds=[];
+
+for(let i=0;i<5;i++){
+  clouds.push({x:Math.random()*canvas.width,y:Math.random()*100,w:80+Math.random()*40,s:0.5+Math.random()});
+}
+
+function changeLanguage(){
+  currentLang=document.getElementById('langSelect').value;
+  t=translations[currentLang];
+  updateTexts();
+}
+
+function updateTexts(){
+  document.getElementById('setTitle').textContent=t.settings;
+  document.getElementById('langLabel').textContent=t.language;
+  document.getElementById('levelLabel').textContent=t.level;
+  document.getElementById('howTitle').textContent=t.how;
+  document.getElementById('closeBtn').textContent=t.ok;
+  document.getElementById('overTitle').textContent=t.gameOver;
+  document.getElementById('restartBtn').textContent=t.restart;
+  document.getElementById('startBtn').textContent=t.start;
+  document.getElementById('gameTitle').textContent=t.title;
+  document.getElementById('howText').innerHTML=t.howText.map(line=>'<div>• '+line+'</div>').join('');
+  updateUI();
+}
+
+function updateUI(){
+  document.getElementById('scoreText').textContent=t.score+score;
+  document.getElementById('highText').textContent=t.best+highScores;
+}
+
+window.openSettings=function(){
+  document.getElementById('settingsModal').style.display='flex';
+  document.getElementById('langSelect').value=currentLang;
+  document.getElementById('levelSelect').value=level;
+}
+
+window.closeSettings=function(){
+  level=document.getElementById('levelSelect').value;
+  document.getElementById('settingsModal').style.display='none';
+}
+
+window.startGame=function(){
+  document.getElementById('startScreen').style.display='none';
+  gameState='playing';
+}
+
+function spawnObstacle(){
+  obstacles.push({x:canvas.width,y:canvas.height-100,w:40,h:50,passed:false});
+}
+
+function spawnCoin(){
+  coins.push({x:canvas.width,y:canvas.height-150-rand(50),w:25,h:25,collected:false});
+}
+
+function rand(max){return Math.floor(Math.random()*max)}
+
+function jumpPlayer(){
+  if(player.onGround && gameState==='playing'){
+    player.vy=jump;
+    player.onGround=false;
+  }
+}
+
+canvas.addEventListener('touchstart',jumpPlayer);
+canvas.addEventListener('click',jumpPlayer);
+
+function gameLoop(){
+  requestAnimationFrame(gameLoop);
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  if(gameState==='playing'){
+    // Player physics
+    player.vy+=gravity;
+    player.y+=player.vy;
+    if(player.y>=canvas.height-150){
+      player.y=canvas.height-150;
+      player.vy=0;
+      player.onGround=true;
+    }
+
+    // Spawn objects
+    let spawnRate=level==='easy'?0.02:level==='medium'?0.04:0.07;
+    if(Math.random()<spawnRate) spawnObstacle();
+    if(Math.random()<spawnRate*0.5) spawnCoin();
+
+    // Move speed
+    speed=level==='easy'?4:level==='medium'?6:9;
+
+    // Update obstacles
+    obstacles=obstacles.filter(o=>{
+      o.x-=speed;
+      ctx.fillStyle='#ff0000';
+      ctx.fillRect(o.x,o.y,o.w,o.h);
+
+      if(o.x+o.w<player.x &&!o.passed){
+        score+=5;
+        o.passed=true;
+      }
+
+      if(o.x<player.x+player.w && o.x+o.w>player.x && o.y<player.y+player.h && o.y+o.h>player.y){
+        gameOver();
+      }
+
+      return o.x+o.w>0;
+    });
+
+    // Update coins
+    coins=coins.filter(c=>{
+      c.x-=speed;
+      ctx.fillStyle='#FFD700';
+      ctx.beginPath();
+      ctx.arc(c.x+c.w/2,c.y+c.h/2,c.w/2,0,Math.PI*2);
+      ctx.fill();
+
+      if(c.x<player.x+player.w && c.x+c.w>player.x && c.y<player.y+player.h && c.y+c.h>player.y &&!c.collected){
+        score+=10;
+        c.collected=true;
+      }
+
+      return c.x+c.w>0 &&!c.collected;
+    });
+
+    // Draw player
+    ctx.fillStyle='#00ffff';
+    ctx.fillRect(player.x,player.y,player.w,player.h);
+    ctx.fillStyle='#000';
+    ctx.fillRect(player.x+10,player.y+15,10,10);
+
+    // Clouds
+    clouds.forEach(cl=>{
+      cl.x-=cl.s;
+      if(cl.x<-100) cl.x=canvas.width+100;
+      ctx.fillStyle='rgba(255,255,255,0.8)';
+      ctx.beginPath();
+      ctx.arc(cl.x,cl.y,cl.w/2,0,Math.PI*2);
+      ctx.arc(cl.x+cl.w/3,cl.y,cl.w/3,0,Math.PI*2);
+      ctx.fill();
+    });
+
+    updateUI();
+  }
+
+  if(gameState==='start'){
+    ctx.fillStyle='rgba(0,0,0,0.3)';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+  }
+}
+
+function gameOver(){
+  gameState='over';
+  if(score>highScores){
+    highScores=score;
+    localStorage.setItem('hassanff_runner_scores',JSON.stringify(highScores));
+  }
+  document.getElementById('overScore').textContent=t.final+score;
+  document.getElementById('highScoreText').textContent=t.bestScore+highScores;
+  document.getElementById('gameover').style.display='block';
+}
+
+window.restartGame=function(){
+  score=0;player.y=canvas.height-150;player.vy=0;obstacles=[];coins=[];
+  document.getElementById('gameover').style.display='none';
+  gameState='playing';
+}
+
+window.addEventListener('resize',()=>{
+  canvas.width=window.innerWidth;
+  canvas.height=window.innerHeight;
+  player.y=canvas.height-150;
+});
+
+updateTexts();
+gameLoop();
+</script>
+</body>
+</html>
